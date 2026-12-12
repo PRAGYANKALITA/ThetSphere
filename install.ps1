@@ -1,6 +1,3 @@
-# ThetSphere PowerShell Installer & Launcher
-# Usage: irm https://raw.githubusercontent.com/PRAGYANKALITA/ThetSphere/main/install.ps1 | iex
-
 $ErrorActionPreference = "Stop"
 
 function Install-ThetSphere {
@@ -12,7 +9,6 @@ function Install-ThetSphere {
         $NoLaunch = $true
     }
 
-    # Ensure TLS 1.2+ on Windows PowerShell 5.1
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     } catch {
@@ -86,7 +82,6 @@ function Install-ThetSphere {
 
         Write-Host "      Target release: $releaseTag" -ForegroundColor Gray
 
-        # Download only ThetSphere.exe and SHA256SUMS.txt
         Write-Host "[2/5] Downloading ThetSphere.exe..." -ForegroundColor Cyan
         $sumsPath = Join-Path $tempDir "SHA256SUMS.txt"
         $stagedExe = Join-Path $tempDir "ThetSphere.exe"
@@ -97,7 +92,6 @@ function Install-ThetSphere {
             throw "Failed to download ThetSphere.exe."
         }
 
-        # Verify SHA-256 against SHA256SUMS.txt (and GitHub API digest if available)
         Write-Host "[3/5] Verifying SHA-256 integrity..." -ForegroundColor Cyan
         $sumsLines = Get-Content -Path $sumsPath -ErrorAction Stop
         $expectedHash = $null
@@ -120,7 +114,6 @@ function Install-ThetSphere {
         }
         Write-Host "      SHA-256 verified: $actualHash" -ForegroundColor Green
 
-        # Stop running instance if open
         $running = Get-Process -Name "ThetSphere" -ErrorAction SilentlyContinue
         if ($running) {
             Write-Host "      Stopping running ThetSphere instance..." -ForegroundColor Yellow
@@ -128,13 +121,11 @@ function Install-ThetSphere {
             Start-Sleep -Milliseconds 500
         }
 
-        # Install only ThetSphere.exe to LocalAppData\ThetSphere
         Write-Host "[4/5] Installing ThetSphere.exe to $installDir..." -ForegroundColor Cyan
         New-Item -ItemType Directory -Force -Path $installDir | Out-Null
         $installedExe = Join-Path $installDir "ThetSphere.exe"
         Copy-Item -Path $stagedExe -Destination $installedExe -Force
 
-        # Create Desktop shortcut
         Write-Host "[5/5] Creating Desktop shortcut..." -ForegroundColor Cyan
         $desktopDir = [Environment]::GetFolderPath("Desktop")
         if ($desktopDir -and (Test-Path $desktopDir)) {

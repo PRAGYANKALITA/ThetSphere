@@ -1,5 +1,3 @@
-<!-- APPLICATION PREVIEW -->
-
 <div align="center">
 
   <h1>ThetSphere</h1>
