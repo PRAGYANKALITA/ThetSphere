@@ -1,6 +1,11 @@
 <div align="center">
 
-  <h1>ThetSphere</h1>
+  <h1>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/thetsphere-title-dark.svg">
+      <img src="assets/thetsphere-title-light.svg" alt="ThetSphere" width="400">
+    </picture>
+  </h1>
 
   <p>
     A custom-built Windows client for detecting, diagnosing, and repairing 5G USB tethering speed &amp; stability issues.
