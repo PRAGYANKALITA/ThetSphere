@@ -20,7 +20,7 @@
 
 ## Quick Download & Install (PowerShell)
 
-Run this one-line command in **PowerShell** to download the latest release, verify its SHA-256 checksum, install to `%LOCALAPPDATA%\ThetSphere`, create a Desktop shortcut, and launch **ThetSphere**:
+Run this one-line command in **PowerShell** to download **`ThetSphere.exe`**, verify its SHA-256 checksum, install to `%LOCALAPPDATA%\ThetSphere\ThetSphere.exe`, create a Desktop shortcut, and launch **ThetSphere**:
 
 ```powershell
 irm https://raw.githubusercontent.com/PRAGYANKALITA/ThetSphere/main/install.ps1 | iex
@@ -29,18 +29,16 @@ irm https://raw.githubusercontent.com/PRAGYANKALITA/ThetSphere/main/install.ps1 
 > [!NOTE]
 > ThetSphere automatically requests **Administrator** privileges on launch because adjusting `powercfg`, WMI USB hub power settings, DNS, and `netsh` MTU requires elevation.
 
-### Manual Download (Without Installer Script)
+### Manual EXE Download (Without Installer Script)
 
 - **Latest Release Page:** https://github.com/PRAGYANKALITA/ThetSphere/releases/latest
-- **Direct ZIP Download (`v1.2.0`):** [`ThetSphere_v1.2.0_Downloadable.zip`](https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/ThetSphere_v1.2.0_Downloadable.zip)
-- **Direct EXE Download:** [`ThetSphere.exe`](https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/ThetSphere.exe)
-- **Standalone Script:** [`5G_USB_Tethering_Speed_Fix.bat`](https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/5G_USB_Tethering_Speed_Fix.bat)
+- **Direct EXE Download (`v1.2.0`):** [`ThetSphere.exe`](https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/ThetSphere.exe)
 - **Checksums:** [`SHA256SUMS.txt`](https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/SHA256SUMS.txt)
 
-Download directly to your `Downloads` folder via PowerShell:
+Download **`ThetSphere.exe`** directly to your `Downloads` folder via PowerShell:
 
 ```powershell
-Invoke-WebRequest -Uri "https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/ThetSphere_v1.2.0_Downloadable.zip" -OutFile "$HOME\Downloads\ThetSphere_v1.2.0_Downloadable.zip"
+Invoke-WebRequest -Uri "https://github.com/PRAGYANKALITA/ThetSphere/releases/latest/download/ThetSphere.exe" -OutFile "$HOME\Downloads\ThetSphere.exe"
 ```
 
 ---
@@ -102,5 +100,5 @@ ThetSphere checks your Windows USB tethering configuration and helps resolve com
 
 - **Process Hardening:** Restricts DLL search order to `System32` (`LOAD_LIBRARY_SEARCH_SYSTEM32`) and invokes Windows tools (`powercfg.exe`, `netsh.exe`, `ipconfig.exe`, `powershell.exe`) via explicit System32 paths.
 - **Transport Security:** Enforces TLS 1.2 with certificate revocation checks and HTTPS-only speed test URLs.
-- **Asset Integrity:** Verifies SHA-256 hashes of cached embedded resources and release binaries (`ThetSphere.exe` SHA-256: `7e8cdead1f1d8a013d637e1a27caf0009d45b6d91a8ea815d070ae8b5ca7bae1`).
+- **Asset Integrity:** Verifies SHA-256 hashes of cached embedded resources and `ThetSphere.exe` (`7e8cdead1f1d8a013d637e1a27caf0009d45b6d91a8ea815d070ae8b5ca7bae1`).
 - **Single Instance & Input Validation:** Mutex lock prevents duplicate instances; adapter names and IPv4 addresses are sanitized before system command execution.

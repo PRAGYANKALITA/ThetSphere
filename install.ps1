@@ -25,7 +25,6 @@ function Install-ThetSphere {
 
     $installDir = Join-Path $env:LOCALAPPDATA "ThetSphere"
     $tempDir = Join-Path $env:TEMP ("ThetSphere_Install_" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
-    $stageDir = Join-Path $tempDir "stage"
 
     Write-Host ""
     Write-Host "==================================================" -ForegroundColor Magenta
@@ -52,15 +51,13 @@ function Install-ThetSphere {
     }
     Write-Host ""
 
-    New-Item -ItemType Directory -Force -Path $tempDir, $stageDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $tempDir | Out-Null
 
     try {
         $releaseTag = "latest"
-        $zipAssetUrl = $null
-        $zipAssetName = $null
-        $sumsAssetUrl = "$directBaseUrl/SHA256SUMS.txt"
         $exeAssetUrl = "$directBaseUrl/ThetSphere.exe"
-        $batAssetUrl = "$directBaseUrl/5G_USB_Tethering_Speed_Fix.bat"
+        $sumsAssetUrl = "$directBaseUrl/SHA256SUMS.txt"
+        $apiDigest = $null
 
         Write-Host "[1/5] Checking latest release from GitHub..." -ForegroundColor Cyan
         try {
@@ -70,18 +67,18 @@ function Install-ThetSphere {
                 $releaseTag = $release.tag_name
             }
             if ($release.assets) {
-                $zipAsset = $release.assets | Where-Object { $_.name -like "*_Downloadable.zip" -or $_.name -like "*.zip" } | Select-Object -First 1
-                $sumsAsset = $release.assets | Where-Object { $_.name -eq "SHA256SUMS.txt" } | Select-Object -First 1
                 $exeAsset = $release.assets | Where-Object { $_.name -eq "ThetSphere.exe" } | Select-Object -First 1
-                $batAsset = $release.assets | Where-Object { $_.name -eq "5G_USB_Tethering_Speed_Fix.bat" } | Select-Object -First 1
+                $sumsAsset = $release.assets | Where-Object { $_.name -eq "SHA256SUMS.txt" } | Select-Object -First 1
 
-                if ($zipAsset) {
-                    $zipAssetUrl = $zipAsset.browser_download_url
-                    $zipAssetName = $zipAsset.name
+                if ($exeAsset) {
+                    $exeAssetUrl = $exeAsset.browser_download_url
+                    if ($exeAsset.digest -and $exeAsset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
+                        $apiDigest = $Matches[1].ToLowerInvariant()
+                    }
                 }
-                if ($sumsAsset) { $sumsAssetUrl = $sumsAsset.browser_download_url }
-                if ($exeAsset) { $exeAssetUrl = $exeAsset.browser_download_url }
-                if ($batAsset) { $batAssetUrl = $batAsset.browser_download_url }
+                if ($sumsAsset) {
+                    $sumsAssetUrl = $sumsAsset.browser_download_url
+                }
             }
         } catch {
             Write-Host "      GitHub API unavailable or rate-limited; using direct release links." -ForegroundColor Yellow
@@ -89,38 +86,18 @@ function Install-ThetSphere {
 
         Write-Host "      Target release: $releaseTag" -ForegroundColor Gray
 
-        # Download SHA256SUMS.txt from GitHub Release
-        Write-Host "[2/5] Downloading release package & checksums..." -ForegroundColor Cyan
+        # Download only ThetSphere.exe and SHA256SUMS.txt
+        Write-Host "[2/5] Downloading ThetSphere.exe..." -ForegroundColor Cyan
         $sumsPath = Join-Path $tempDir "SHA256SUMS.txt"
+        $stagedExe = Join-Path $tempDir "ThetSphere.exe"
         Invoke-WebRequest -Uri $sumsAssetUrl -OutFile $sumsPath -UseBasicParsing
+        Invoke-WebRequest -Uri $exeAssetUrl -OutFile $stagedExe -UseBasicParsing
 
-        if ($zipAssetUrl) {
-            $zipPath = Join-Path $tempDir $zipAssetName
-            Write-Host "      Downloading $zipAssetName..." -ForegroundColor Gray
-            Invoke-WebRequest -Uri $zipAssetUrl -OutFile $zipPath -UseBasicParsing
-            Expand-Archive -Path $zipPath -DestinationPath $stageDir -Force
-        } else {
-            Write-Host "      Downloading ThetSphere.exe..." -ForegroundColor Gray
-            Invoke-WebRequest -Uri $exeAssetUrl -OutFile (Join-Path $stageDir "ThetSphere.exe") -UseBasicParsing
-            try {
-                Invoke-WebRequest -Uri $batAssetUrl -OutFile (Join-Path $stageDir "5G_USB_Tethering_Speed_Fix.bat") -UseBasicParsing
-            } catch {
-            }
-            Copy-Item -Path $sumsPath -Destination (Join-Path $stageDir "SHA256SUMS.txt") -Force
-        }
-
-        $stagedExe = Join-Path $stageDir "ThetSphere.exe"
         if (-not (Test-Path $stagedExe)) {
-            $foundExe = Get-ChildItem -Path $stageDir -Filter "ThetSphere.exe" -Recurse -File | Select-Object -First 1
-            if ($foundExe) {
-                $stageDir = $foundExe.DirectoryName
-                $stagedExe = $foundExe.FullName
-            } else {
-                throw "ThetSphere.exe was not found in the downloaded release package."
-            }
+            throw "Failed to download ThetSphere.exe."
         }
 
-        # Verify SHA-256 against SHA256SUMS.txt
+        # Verify SHA-256 against SHA256SUMS.txt (and GitHub API digest if available)
         Write-Host "[3/5] Verifying SHA-256 integrity..." -ForegroundColor Cyan
         $sumsLines = Get-Content -Path $sumsPath -ErrorAction Stop
         $expectedHash = $null
@@ -132,6 +109,9 @@ function Install-ThetSphere {
         }
         if (-not $expectedHash) {
             throw "Could not find a valid SHA-256 entry for ThetSphere.exe in SHA256SUMS.txt."
+        }
+        if ($apiDigest -and ($apiDigest -ne $expectedHash)) {
+            throw "Release checksum mismatch between SHA256SUMS.txt and GitHub API digest. Aborting."
         }
 
         $actualHash = (Get-FileHash -Path $stagedExe -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -148,14 +128,11 @@ function Install-ThetSphere {
             Start-Sleep -Milliseconds 500
         }
 
-        # Install to LocalAppData\ThetSphere
-        Write-Host "[4/5] Installing to $installDir..." -ForegroundColor Cyan
+        # Install only ThetSphere.exe to LocalAppData\ThetSphere
+        Write-Host "[4/5] Installing ThetSphere.exe to $installDir..." -ForegroundColor Cyan
         New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-        Get-ChildItem -Path $stageDir -File | ForEach-Object {
-            Copy-Item -Path $_.FullName -Destination (Join-Path $installDir $_.Name) -Force
-        }
-
         $installedExe = Join-Path $installDir "ThetSphere.exe"
+        Copy-Item -Path $stagedExe -Destination $installedExe -Force
 
         # Create Desktop shortcut
         Write-Host "[5/5] Creating Desktop shortcut..." -ForegroundColor Cyan
