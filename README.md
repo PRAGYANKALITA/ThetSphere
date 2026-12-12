@@ -1,22 +1,17 @@
-```html
 <div align="center">
 
   <h1>◈ ThetSphere</h1>
 
-  <p>
-    <strong>Diagnose. Detect. Fix.</strong>
-  </p>
+  <p><strong>Diagnose. Detect. Fix.</strong></p>
 
   <p>
-    A Windows utility for detecting, diagnosing and fixing
+    A Windows utility to detect, diagnose and automatically fix
     common USB tethering performance issues.
   </p>
 
-  <p>
-    <img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows">
-    <img src="https://img.shields.io/badge/Network-USB_Tethering-555555?style=flat-square" alt="USB Tethering">
-    <img src="https://img.shields.io/badge/Status-Under_Development-orange?style=flat-square" alt="Development">
-  </p>
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white">
+  <img src="https://img.shields.io/badge/Network-USB_Tethering-555555?style=flat-square">
+  <img src="https://img.shields.io/badge/Status-Under_Development-orange?style=flat-square">
 
 </div>
 
@@ -24,11 +19,11 @@
 
 ## About
 
-**ThetSphere** is a Windows-based utility built to simplify USB tethering troubleshooting.
+**ThetSphere** is a Windows utility designed to simplify USB tethering troubleshooting.
 
-It detects active USB tethering adapters, examines network configurations, identifies potential bottlenecks and provides automated repair options through a dedicated client interface.
+It detects active USB tethering adapters, analyzes network configurations, identifies potential bottlenecks and applies available fixes through a dedicated client interface.
 
-No need to manually search through Windows settings or execute multiple PowerShell commands.
+No need to manually navigate Windows settings or execute multiple PowerShell commands.
 
 ---
 
@@ -38,7 +33,7 @@ No need to manually search through Windows settings or execute multiple PowerShe
   <tr>
     <td width="50%">
       <h3>01 / Auto Detection</h3>
-      Automatically identifies active USB tethering network adapters.
+      Automatically identifies active USB tethering adapters.
     </td>
     <td width="50%">
       <h3>02 / Diagnostics</h3>
@@ -58,56 +53,61 @@ No need to manually search through Windows settings or execute multiple PowerShe
   <tr>
     <td>
       <h3>05 / IPv6 & MTU</h3>
-      Checks IPv6 configuration and applies appropriate MTU settings.
+      Checks IPv6 connectivity and applies appropriate MTU settings.
     </td>
     <td>
-      <h3>06 / USB Power</h3>
-      Manages USB power-saving configurations that may affect stability.
+      <h3>06 / USB Power Management</h3>
+      Adjusts USB power-saving configurations.
     </td>
   </tr>
 </table>
 
 ---
 
-## What It Addresses
+## Issues It Addresses
 
 | Problem | Solution |
 |:--|:--|
 | Incorrect DNS | DNS configuration repair |
-| IPv6 connectivity issues | IPv6 configuration |
+| IPv6 connectivity | IPv6 configuration |
 | MTU inconsistencies | MTU adjustment |
 | USB selective suspend | Power management adjustment |
-| Adapter instability | Network adapter diagnostics |
+| Adapter instability | Network diagnostics |
 | Unexpected speed drops | Connectivity troubleshooting |
 
 ---
 
 ## How It Works
 
-```text
-  Connect Phone
-       |
-       v
-  Enable USB Tethering
-       |
-       v
-  Launch ThetSphere
-       |
-       v
-  Detect USB Adapter
-       |
-       v
-  Run Diagnostics
-       |
-       v
-  Identify Issues
-       |
-       v
-  Apply Available Fixes
-       |
-       v
-  Verify Connection
-```
+<div align="center">
+
+  <b>01</b> &nbsp; Connect your phone
+
+  ↓
+
+  <b>02</b> &nbsp; Enable USB tethering
+
+  ↓
+
+  <b>03</b> &nbsp; Launch ThetSphere
+
+  ↓
+
+  <b>04</b> &nbsp; Detect USB adapter
+
+  ↓
+
+  <b>05</b> &nbsp; Run diagnostics
+
+  ↓
+
+  <b>06</b> &nbsp; Apply available fixes
+
+  ↓
+
+  <b>07</b> &nbsp; Verify connection
+
+</div>
 
 ---
 
@@ -117,15 +117,15 @@ ThetSphere originated from investigating an unexpected performance drop in 5G US
 
 During testing, a Samsung phone that previously achieved download speeds above 300 Mbps through USB tethering became limited to approximately 10–12 Mbps.
 
-Further investigation highlighted several possible contributing factors:
+Further investigation identified several potential contributing factors:
 
 - USB network adapter resets.
 - Incorrect DNS configuration.
-- IPv6 connectivity problems.
+- IPv6 connectivity issues.
 - MTU and path MTU inconsistencies.
 - USB power management settings.
 
-Switching to Wi-Fi using the same phone and SIM produced significantly better speeds, helping isolate the issue to the USB tethering connection.
+Switching to Wi-Fi using the same phone and SIM produced significantly better speeds, helping isolate the problem to the USB tethering path.
 
 These findings became the foundation for ThetSphere.
 
@@ -143,31 +143,32 @@ These findings became the foundation for ThetSphere.
 
 ---
 
-## Important
+## Important Notes
 
-- Some repairs require administrator permissions.
-- System-level settings may be modified during repair.
+- Some operations require administrator privileges.
+- System-level configurations may be modified.
 - Speed improvements are not guaranteed.
-- Results depend on hardware, drivers, network conditions and Windows configuration.
-- Windows Update rollback is not part of the standard repair process.
+- Results depend on hardware, drivers and network conditions.
+- Windows Update rollback is not included in standard repairs.
 
 ---
 
-## Development
+## Development Status
 
 ThetSphere is currently under development.
 
-More diagnostic checks, repair options and interface improvements are planned.
+More diagnostic checks, repair options and client interface improvements are planned.
 
 ---
 
 <div align="center">
 
-  <h3>ThetSphere</h3>
+  <h3>◈ ThetSphere</h3>
 
-  <p><i>Making USB tethering troubleshooting simpler.</i></p>
+  <i>Making USB tethering troubleshooting simpler.</i>
+
+  <br><br>
 
   <sub>Built for Windows. Focused on connectivity.</sub>
 
 </div>
-```
